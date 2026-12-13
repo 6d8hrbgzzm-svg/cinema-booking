@@ -30,7 +30,7 @@ public class ScreeningRepository {
             }
             return screenings;
         } catch (SQLException exception) {
-            throw new IllegalStateException("Сеанстарды оқу мүмкін болмады", exception);
+            throw new IllegalStateException("Не удалось загрузить сеансы", exception);
         }
     }
 
@@ -47,7 +47,7 @@ public class ScreeningRepository {
             int changed = statement.executeUpdate();
             if (id != 0 && changed == 0) throw new CinemaException("Сеанс табылмады");
         } catch (SQLException exception) {
-            throw new IllegalStateException("Сеансты сақтау мүмкін болмады", exception);
+            throw new IllegalStateException("Не удалось сохранить сеанс", exception);
         }
     }
 
@@ -58,7 +58,7 @@ public class ScreeningRepository {
             statement.setLong(1, id);
             if (statement.executeUpdate() == 0) throw new CinemaException("Сеанс табылмады");
         } catch (SQLException exception) {
-            throw new CinemaException("Билеті сатылған сеансты жоюға болмайды", exception);
+            throw new CinemaException("Нельзя удалить сеанс с проданными билетами", exception);
         }
     }
 }

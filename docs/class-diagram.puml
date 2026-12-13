@@ -3,7 +3,11 @@ abstract class BaseEntity
 abstract class User
 class Admin
 class Cashier
-class Movie
+class Movie {
+  posterUrl
+  trailerUrl
+  synopsis
+}
 class Screening
 class Seat
 enum SeatCategory
@@ -21,6 +25,8 @@ class MovieRepository
 class ScreeningRepository
 class BookingRepository
 class MainFrame
+class PosterView
+class I18n
 BaseEntity <|-- Movie
 BaseEntity <|-- Screening
 User <|-- Admin
@@ -41,4 +47,6 @@ DatabaseManager --> ScreeningRepository
 DatabaseManager --> BookingRepository
 MainFrame --> CinemaService
 MainFrame --> BookingService
+MainFrame --> PosterView
+MainFrame --> I18n
 @enduml

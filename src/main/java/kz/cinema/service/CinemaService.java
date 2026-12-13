@@ -26,9 +26,9 @@ public class CinemaService {
 
     public List<Movie> searchAndSort(String query, String sort) {
         Comparator<Movie> order;
-        if ("Ұзақтығы".equals(sort)) {
+        if ("Длительность".equals(sort)) {
             order = Comparator.comparingInt(Movie::getDurationMinutes);
-        } else if ("Жанры".equals(sort)) {
+        } else if ("Жанр".equals(sort) || "Жанры".equals(sort)) {
             order = Comparator.comparing(Movie::getGenre, String.CASE_INSENSITIVE_ORDER)
                     .thenComparing(Movie::getTitle, String.CASE_INSENSITIVE_ORDER);
         } else {
@@ -50,12 +50,12 @@ public class CinemaService {
     }
 
     public void saveScreening(long id, long movieId, int hall, LocalDateTime startsAt) {
-        if (movies.findById(movieId).isEmpty()) throw new CinemaException("Фильм табылмады");
+        if (movies.findById(movieId).isEmpty()) throw new CinemaException("Фильм не найден");
         if (hall < 1 || hall > 20) {
-            throw new CinemaException("Зал нөмірі 1 мен 20 аралығында болуы керек");
+            throw new CinemaException("Номер зала должен быть от 1 до 20");
         }
         if (startsAt == null || startsAt.isBefore(LocalDateTime.now())) {
-            throw new CinemaException("Сеанс уақыты болашақта болуы керек");
+            throw new CinemaException("Время сеанса должно быть в будущем");
         }
         screenings.save(id, movieId, hall, startsAt);
     }
