@@ -5,8 +5,8 @@ class Admin
 class Cashier
 class Movie
 class Screening
-class Auditorium
 class Seat
+enum SeatCategory
 class Booking
 class Ticket
 interface Searchable
@@ -27,17 +27,18 @@ User <|-- Admin
 User <|-- Cashier
 Searchable <|.. MovieRepository
 Repository <|.. MovieRepository
-Repository <|.. BookingRepository
-CinemaService --> ScreeningRepository
 Screening "1" --> "1" Movie
-Screening "1" --> "1" Auditorium
-Auditorium "1" *-- "*" Seat
+Seat --> SeatCategory
 Booking "1" *-- "1..*" Ticket
 Ticket --> Seat
 Ticket --> Screening
 CinemaService --> MovieRepository
+CinemaService --> ScreeningRepository
 BookingService --> BookingRepository
+PricePolicy <|.. BookingService
 DatabaseManager --> MovieRepository
+DatabaseManager --> ScreeningRepository
+DatabaseManager --> BookingRepository
 MainFrame --> CinemaService
 MainFrame --> BookingService
 @enduml
