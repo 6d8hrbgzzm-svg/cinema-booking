@@ -1,0 +1,6 @@
+target/
+cinema.db
+*.db-journal
+.idea/
+*.iml
+.DS_Store

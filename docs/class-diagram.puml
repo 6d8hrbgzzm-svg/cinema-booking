@@ -1,0 +1,41 @@
+@startuml
+abstract class BaseEntity
+abstract class User
+class Admin
+class Cashier
+class Movie
+class Screening
+class Auditorium
+class Seat
+class Booking
+class Ticket
+interface Searchable
+interface PricePolicy
+interface Repository<T>
+class CinemaService
+class BookingService
+class AuthService
+class StatsService
+class DatabaseManager
+class MovieRepository
+class BookingRepository
+class MainFrame
+BaseEntity <|-- Movie
+BaseEntity <|-- Screening
+User <|-- Admin
+User <|-- Cashier
+Searchable <|.. MovieRepository
+Repository <|.. MovieRepository
+Repository <|.. BookingRepository
+Screening "1" --> "1" Movie
+Screening "1" --> "1" Auditorium
+Auditorium "1" *-- "*" Seat
+Booking "1" *-- "1..*" Ticket
+Ticket --> Seat
+Ticket --> Screening
+CinemaService --> MovieRepository
+BookingService --> BookingRepository
+DatabaseManager --> MovieRepository
+MainFrame --> CinemaService
+MainFrame --> BookingService
+@enduml

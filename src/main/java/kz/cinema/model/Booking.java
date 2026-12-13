@@ -1,0 +1,3 @@
+package kz.cinema.model;
+import java.time.LocalDateTime; import java.util.List;
+public class Booking { private final long id,screeningId; private final String customer; private final LocalDateTime createdAt; private final List<Ticket> tickets; public Booking(long id,long screeningId,String customer,List<Ticket> tickets){this.id=id;this.screeningId=screeningId;this.customer=customer;this.tickets=List.copyOf(tickets);createdAt=LocalDateTime.now();} public long getId(){return id;} public long getScreeningId(){return screeningId;} public String getCustomer(){return customer;} public List<Ticket> getTickets(){return tickets;} public LocalDateTime getCreatedAt(){return createdAt;} }
