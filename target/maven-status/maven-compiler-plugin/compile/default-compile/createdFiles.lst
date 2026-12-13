@@ -1,0 +1,4 @@
+kz/cinema/interfaces/PriceCalculator.class
+kz/cinema/exception/DatabaseException.class
+kz/cinema/interfaces/Searchable.class
+kz/cinema/interfaces/Repository.class
