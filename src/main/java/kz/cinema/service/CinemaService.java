@@ -1,3 +1,72 @@
 package kz.cinema.service;
-import kz.cinema.repository.MovieRepository; import kz.cinema.model.*; import kz.cinema.database.DatabaseManager; import java.sql.*; import java.time.LocalDateTime; import java.util.*;
-public class CinemaService {private final MovieRepository movies=new MovieRepository();public List<Movie> movies(){return movies.findAll();}public List<Movie> search(String q){return q==null||q.isBlank()?movies():movies.search(q);}public void save(Movie m){movies.save(m);}public void deleteMovie(long id){movies.delete(id);}public List<Screening> screenings(){List<Screening>a=new ArrayList<>();try(Connection c=DatabaseManager.connect();Statement s=c.createStatement();ResultSet r=s.executeQuery("SELECT * FROM screenings ORDER BY starts_at")){while(r.next())a.add(new Screening(r.getLong("id"),r.getLong("movie_id"),r.getInt("hall"),LocalDateTime.parse(r.getString("starts_at"))));return a;}catch(SQLException e){throw new IllegalStateException(e);}}public void saveScreening(long id,long movieId,int hall,LocalDateTime startsAt){if(movies.findById(movieId).isEmpty())throw new kz.cinema.exception.CinemaException("Фильм табылмады");if(hall<1||hall>20)throw new kz.cinema.exception.CinemaException("Зал нөмірі 1 мен 20 аралығында болуы керек");try(Connection c=DatabaseManager.connect();PreparedStatement p=c.prepareStatement(id==0?"INSERT INTO screenings(movie_id,hall,starts_at) VALUES(?,?,?)":"UPDATE screenings SET movie_id=?,hall=?,starts_at=? WHERE id=?")){p.setLong(1,movieId);p.setInt(2,hall);p.setString(3,startsAt.toString());if(id!=0)p.setLong(4,id);p.executeUpdate();}catch(SQLException e){throw new IllegalStateException("Сеансты сақтау мүмкін болмады",e);}}public void deleteScreening(long id){try(Connection c=DatabaseManager.connect();PreparedStatement p=c.prepareStatement("DELETE FROM screenings WHERE id=?")){p.setLong(1,id);if(p.executeUpdate()==0)throw new kz.cinema.exception.CinemaException("Сеанс табылмады");}catch(SQLException e){throw new kz.cinema.exception.CinemaException("Билеті сатылған сеансты жоюға болмайды",e);}}public Map<Long,Movie> movieMap(){Map<Long,Movie> m=new HashMap<>();movies().forEach(x->m.put(x.getId(),x));return m;}}
+
+import kz.cinema.exception.CinemaException;
+import kz.cinema.model.Movie;
+import kz.cinema.model.Screening;
+import kz.cinema.repository.MovieRepository;
+import kz.cinema.repository.ScreeningRepository;
+
+import java.time.LocalDateTime;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+public class CinemaService {
+    private final MovieRepository movies = new MovieRepository();
+    private final ScreeningRepository screenings = new ScreeningRepository();
+
+    public List<Movie> movies() {
+        return movies.findAll();
+    }
+
+    public List<Movie> search(String query) {
+        return query == null || query.isBlank() ? movies() : movies.search(query);
+    }
+
+    public List<Movie> searchAndSort(String query, String sort) {
+        Comparator<Movie> order;
+        if ("Ұзақтығы".equals(sort)) {
+            order = Comparator.comparingInt(Movie::getDurationMinutes);
+        } else if ("Жанры".equals(sort)) {
+            order = Comparator.comparing(Movie::getGenre, String.CASE_INSENSITIVE_ORDER)
+                    .thenComparing(Movie::getTitle, String.CASE_INSENSITIVE_ORDER);
+        } else {
+            order = Comparator.comparing(Movie::getTitle, String.CASE_INSENSITIVE_ORDER);
+        }
+        return search(query).stream().sorted(order).toList();
+    }
+
+    public void save(Movie movie) {
+        movies.save(movie);
+    }
+
+    public void deleteMovie(long id) {
+        movies.delete(id);
+    }
+
+    public List<Screening> screenings() {
+        return screenings.findAll();
+    }
+
+    public void saveScreening(long id, long movieId, int hall, LocalDateTime startsAt) {
+        if (movies.findById(movieId).isEmpty()) throw new CinemaException("Фильм табылмады");
+        if (hall < 1 || hall > 20) {
+            throw new CinemaException("Зал нөмірі 1 мен 20 аралығында болуы керек");
+        }
+        if (startsAt == null || startsAt.isBefore(LocalDateTime.now())) {
+            throw new CinemaException("Сеанс уақыты болашақта болуы керек");
+        }
+        screenings.save(id, movieId, hall, startsAt);
+    }
+
+    public void deleteScreening(long id) {
+        screenings.delete(id);
+    }
+
+    public Map<Long, Movie> movieMap() {
+        Map<Long, Movie> result = new HashMap<>();
+        movies().forEach(movie -> result.put(movie.getId(), movie));
+        return result;
+    }
+}

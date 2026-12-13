@@ -18,6 +18,7 @@ class AuthService
 class StatsService
 class DatabaseManager
 class MovieRepository
+class ScreeningRepository
 class BookingRepository
 class MainFrame
 BaseEntity <|-- Movie
@@ -27,6 +28,7 @@ User <|-- Cashier
 Searchable <|.. MovieRepository
 Repository <|.. MovieRepository
 Repository <|.. BookingRepository
+CinemaService --> ScreeningRepository
 Screening "1" --> "1" Movie
 Screening "1" --> "1" Auditorium
 Auditorium "1" *-- "*" Seat
